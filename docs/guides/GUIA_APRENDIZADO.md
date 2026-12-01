@@ -133,8 +133,8 @@ Em [`sprint_mas/llm_factory.py`](../../sprint_mas/llm_factory.py), aplicou-se o 
 ```mermaid
 flowchart TD
     Client["Agente LangGraph (Nó)"] -->|get_llm()| Factory["LLM Factory"]
-    Factory -->|PROVIDER=groq| Groq["ChatGroq\n(llama-3.1-8b-instant na nuvem)"]
-    Factory -->|PROVIDER=ollama| Ollama["ChatOllama\n(llama3:latest local offline)"]
+    Factory -->|PROVIDER=groq| Groq["ChatGroq<br/>(llama-3.1-8b-instant na nuvem)"]
+    Factory -->|PROVIDER=ollama| Ollama["ChatOllama<br/>(llama3:latest local offline)"]
 ```
 
 ### Vantagens Práticas:
@@ -154,9 +154,9 @@ flowchart TD
     P --> A["allocator<br/>(Alocação de Recursos)"]
     A --> V["validator<br/>(Auditoria 5D Zero LLM)"]
     V --> Route{"route_after_validation<br/>Circuit Breaker (max_retries=2)"}
-    Route -->|Violações && tentativas <= max_retries| R["replan<br/>(corrective_replan_node)"]
-    R -->|Reset allocations: []| A
-    Route -->|Sem violações OU tentativas esgotadas| S["supervisor<br/>(Governança & Server Authority)"]
+    Route -->|"Violações && tentativas <= max_retries"| R["replan<br/>(corrective_replan_node)"]
+    R -->|"Reset allocations: []"| A
+    Route -->|"Sem violações OU tentativas esgotadas"| S["supervisor<br/>(Governança & Server Authority)"]
     S --> END(["END"])
 ```
 
@@ -371,11 +371,15 @@ O artigo REIC 2026 (Seções 5 e 6) confronta três paradigmas de planejamento d
 #### B. Formulação Matemática de Speedup e Redução de Tempo
 Para comparar formalmente os paradigmas e mitigar anomalias de ponto flutuante em testes com mocks de latência zero, o módulo adota equações com piso defensivo:
 
-$$\text{Speedup } (S) = \frac{T_{\text{manual\_ms}}}{\max(T_{\text{agent\_ms}}, 0.001)}$$
+$$
+\text{Speedup }(S) = \frac{T_{\text{manual}}}{\max(T_{\text{agent}}, 0.001)}
+$$
 
-$$\text{Redução de Tempo } (R) = \left(1 - \frac{T_{\text{agent\_ms}}}{T_{\text{manual\_ms}}}\right) \times 100\%$$
+$$
+\text{Time Reduction }(R) = \left(1 - \frac{T_{\text{agent}}}{T_{\text{manual}}}\right) \times 100\%
+$$
 
-Onde $T_{\text{manual\_ms}} = 765.000,0\text{ ms}$ (Cenário B) e $T_{\text{agent\_ms}}$ é a média monotônica das repetições aferida por `time.perf_counter()`.
+Onde $T_{\text{manual}} = 765.000,0\text{ ms}$ (Cenário B) e $T_{\text{agent}}$ é a média monotônica das repetições aferida por `time.perf_counter()`.
 
 #### C. Comprovação Algébrica do Teorema do Gargalo de Backend (Seção 6.3)
 A Seção 6.3 do REIC 2026 destaca como a arquitetura multiagente resolve desbalanceamentos de competências. A função `analyze_resource_bottleneck_mitigation` valida deterministicamente as três condições teóricas no Cenário B:
@@ -395,9 +399,9 @@ Para viabilizar a submissão direta a periódicos e conferências (SBC, IEEE, AC
 \toprule
 \textbf{Scenario} & \textbf{Manual (ms)} & \textbf{n8n (ms)} & \textbf{LangGraph (ms)} & \textbf{Speedup (vs Man.)} & \textbf{Time Red. (\%)} & \textbf{Speedup (vs n8n)} & \textbf{Success (\%)} \\
 \midrule
-Scenario\_A & -- & -- & 62.8 & -- & -- & -- & 100.0\% \\
+Scenario\_A & \textit{Low Fatigue} & \textit{100.0\%} & 62.8 & \textit{Baseline} & \textit{N/A} & \textit{Equiv.} & 100.0\% \\
 Scenario\_B & 765,000.0 & 4,200.0 & 27.0 & 28,364.85x & 100.00\% & 155.73x & 100.0\% \\
-Scenario\_C & -- & -- & 88.9 & -- & -- & -- & 100.0\% \\
+Scenario\_C & \textit{Infeasible} & \textit{99.5\%} & 88.9 & \textit{Scale Stress} & \textit{N/A} & \textit{100\% vs 99.5\%} & 100.0\% \\
 \bottomrule
 \end{tabular}
 \end{table}

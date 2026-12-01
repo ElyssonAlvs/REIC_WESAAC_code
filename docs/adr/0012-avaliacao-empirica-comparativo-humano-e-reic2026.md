@@ -51,27 +51,41 @@ flowchart TD
 ### 3.1 Equações Matemáticas de Speedup e Redução de Tempo
 Para comparar formalmente o desempenho temporal do agente contra a linha de base humana e evitar anomalias de ponto flutuante ou divisão por zero em ambientes de mock ultra-rápidos, adotamos:
 
-$$\text{Speedup } (S) = \frac{T_{\text{manual\_ms}}}{\max(T_{\text{agent\_ms}}, 0.001)}$$
+$$
+\text{Speedup }(S) = \frac{T_{\text{manual}}}{\max(T_{\text{agent}}, 0.001)}
+$$
 
-$$\text{Redução de Tempo } (R) = \left(1 - \frac{T_{\text{agent\_ms}}}{T_{\text{manual\_ms}}}\right) \times 100\%$$
+$$
+\text{Time Reduction }(R) = \left(1 - \frac{T_{\text{agent}}}{T_{\text{manual}}}\right) \times 100\%
+$$
 
 Onde:
-- $T_{\text{manual\_ms}} = 765.000,0\text{ ms}$ ($765,0\text{ s} = 12\text{m } 45\text{s}$) para o Cenário B.
-- $T_{\text{agent\_ms}}$ é a média monotônica das repetições aferida por `time.perf_counter()`.
-- O piso protetor $\max(T_{\text{agent\_ms}}, 0.001)$ impede compulsoriamente `ZeroDivisionError`.
+- $T_{\text{manual}} = 765.000,0\text{ ms}$ ($765,0\text{ s} = 12\text{m } 45\text{s}$) para o Cenário B.
+- $T_{\text{agent}}$ é a média monotônica das repetições aferida por `time.perf_counter()`.
+- O piso protetor $\max(T_{\text{agent}}, 0.001)$ impede compulsoriamente `ZeroDivisionError`.
 
 ### 3.2 Formalização Algébrica da Mitigação de Gargalo (Seção 6.3)
 A função `analyze_resource_bottleneck_mitigation` inspeciona os objetos tipados no servidor sem depender de auto-relato do LLM:
 
 1. **Densidade de Backend ($\rho_{\text{backend}}$):**
-   $$\rho_{\text{backend}} = \frac{|\{t \in \mathcal{B} \mid \text{lower}(t.\text{skill}) = \text{"backend"}\}|}{|\mathcal{B}|} \times 100\%$$
+   $$
+   \rho_{\text{backend}} = \frac{|\{t \in \mathcal{B} \mid \text{lower}(t.\text{skill}) = \text{backend}\}|}{|\mathcal{B}|} \times 100\%
+   $$
    No Cenário B: $\frac{19}{30} \times 100\% = 63,33\%$.
 2. **Absorção pelo Desenvolvedor Fullstack (`dev_C`, 1.0 FTE):**
-   $$\text{Tarefas}_{\text{backend}}(dev\_C) = |\{a \in \mathcal{A} \mid a.\text{dev\_id} = \text{"dev\_C"} \land \text{task}(a).\text{skill} = \text{"backend"}\}| > 0$$
-   $$\text{Pontos}_{\text{backend}}(dev\_C) = \sum_{a \in \mathcal{A}_{\text{dev\_C}}^{\text{backend}}} a.\text{allocated\_points} > 0$$
+   $$
+   \text{Tarefas}_{\text{backend}}(\text{devC}) = |\{a \in \mathcal{A} \mid a.\text{devId} = \text{devC} \land \text{task}(a).\text{skill} = \text{backend}\}| > 0
+   $$
+   $$
+   \text{Pontos}_{\text{backend}}(\text{devC}) = \sum_{a \in \mathcal{A}_{\text{devC}}^{\text{backend}}} a.\text{allocatedPoints} > 0
+   $$
 3. **Blindagem do Desenvolvedor com Carga Fracionada (`dev_D`, 0.5 FTE):**
-   $$\text{Capacidade Nominal}(dev\_D) = \text{fte} \times \text{dias} \times \text{pts/dia} = 0,5 \times 10 \times 2,0 = 10,0\text{ pts}$$
-   $$\sum_{a \in \mathcal{A}_{dev\_D}} a.\text{allocated\_points} \le 10,0\text{ pts}$$
+   $$
+   \text{Capacidade Nominal}(\text{devD}) = \text{fte} \times \text{dias} \times \text{pts/dia} = 0,5 \times 10 \times 2,0 = 10,0\text{ pts}
+   $$
+   $$
+   \sum_{a \in \mathcal{A}_{\text{devD}}} a.\text{allocatedPoints} \le 10,0\text{ pts}
+   $$
 
 ### 3.3 Tese de Confiabilidade em Escala (Cenário C - 100 Tarefas)
 Sob condições de estresse de escala (Cenário C):

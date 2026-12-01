@@ -51,7 +51,7 @@ Para a reengenharia no **LangGraph**, tornou-se imperativo adotar uma arquitetur
 
 ### 3.2 Biblioteca de Ferramentas Determinísticas (`sprint_mas.tools`)
 Funções puras decoradas com `@tool` do LangChain com tipagem forte e validações defensivas:
-1. `calculate_team_capacity`: Computa $\text{capacidade} = \text{fte} \times \text{sprint\_days} \times \text{points\_per\_day}$ individual e total. Rejeita defensivamente valores não-positivos de dias/pontos ou FTE negativo.
+1. `calculate_team_capacity`: Computa `capacidade = fte * sprint_days * points_per_day` individual e total. Rejeita defensivamente valores não-positivos de dias/pontos ou FTE negativo.
 2. `check_allocation_feasibility`: Audita a soma de pontos atribuídos contra o teto de cada membro. Conta com **proteção anti-IDOR**, bloqueando desenvolvedores e tarefas forjados ou não cadastrados no backlog/equipe.
 3. `get_topological_order`: Computa a ordenação causal do DAG via algoritmo de Kahn ($O(V + E)$), com detecção antecipada de dependências órfãs e validação de aciclicidade.
 4. `match_skills`: Matriz de aderência técnica com equivalência semântica para desenvolvedores Fullstack (absorvendo demandas backend e frontend).

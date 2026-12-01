@@ -36,17 +36,17 @@ flowchart TD
     
     V --> Route{"route_after_validation<br/>Circuit Breaker (max_retries=2)"}
     
-    Route -->|Violações &&<br/>tentativas <= max_retries| R["replan<br/>(corrective_replan_node:<br/>select_feasible_sprint_tasks)"]
-    R -->|Reset allocations: []<br/>Escopo Viável <= 84 pts| A
+    Route -->|"Violações &&<br/>tentativas <= max_retries"| R["replan<br/>(corrective_replan_node:<br/>select_feasible_sprint_tasks)"]
+    R -->|"Reset allocations: []<br/>Escopo Viável <= 84 pts"| A
     
-    Route -->|Sem violações (0 erros)<br/>OU tentativas > max_retries| S["supervisor<br/>(BART Deliberation +<br/>Server Authority Guard)"]
+    Route -->|"Sem violações (0 erros)<br/>OU tentativas > max_retries"| S["supervisor<br/>(BART Deliberation +<br/>Server Authority Guard)"]
     
     S --> END(["END<br/>(SprintPlan consolidado ou rejeitado)"])
 ```
 
 ### 3.1 Nó Corretivo Determinístico e Seleção Viável de Escopo (`select_feasible_sprint_tasks`)
 Ao detectar violações no plano preliminar (ex: estouro de capacidade na primeira passagem do Cenário B com 128 pts), o fluxo desvia para o nó `replan` (`corrective_replan_node`), que executa a seleção algorítmica pura `select_feasible_sprint_tasks`:
-- Percorre a lista de tarefas respeitando estritamente a precedência topológica de dependências causais ($pos[dep] < pos[task]$).
+- Percorre a lista de tarefas respeitando estritamente a precedência topológica de dependências causais (`pos[dep] < pos[task]`).
 - Incorpora uma tarefa candidata apenas se **todas** as suas dependências já tiverem sido selecionadas.
 - Simula a alocação gulosa determinística garantindo que nenhum desenvolvedor ultrapasse seu teto analítico de FTE (`calculate_team_capacity`) e que a carga total não exceda a capacidade da equipe (84 pts no Cenário B).
 - Efetua o reset atômico das alocações (`allocations: []`), forçando o `allocator` a redistribuir exclusivamente o subconjunto viável de tarefas no segundo ciclo.
@@ -55,7 +55,7 @@ Ao detectar violações no plano preliminar (ex: estouro de capacidade na primei
 A aresta condicional pós-validação implementa um disjuntor de segurança stateless:
 - Inspeciona a lista imutável `validation_errors`: se vazia, roteia imediatamente para `supervisor`.
 - Em presença de violações, contabiliza na janela corrente de deliberação (`messages`) o número de execuções do validador desde a última priorização.
-- Se `validator_attempts <= max_retries` (padrão: 2, intervalo estrito $0 \le max\_retries \le 10$), autoriza o ciclo corretivo em `replan`.
+- Se `validator_attempts <= max_retries` (padrão: 2, intervalo estrito `0 <= max_retries <= 10`), autoriza o ciclo corretivo em `replan`.
 - Se o limite for ultrapassado (`validator_attempts > max_retries`), o disjuntor desarma e desvia **obrigatoriamente** para o `supervisor`, que rejeita o plano de forma limpa, auditável e sem exceções não tratadas no motor LangGraph.
 
 ### 3.3 Isolamento de Sessão com `MemorySaver`

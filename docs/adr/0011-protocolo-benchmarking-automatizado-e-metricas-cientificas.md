@@ -53,7 +53,9 @@ Todas as estruturas de configuração e métricas são estritamente tipadas e pr
 
 ### 3.2 Isolamento Estrito de Sessão por Repetição
 Para anular qualquer interferência entre repetições consecutivas no `MemorySaver`, cada execução gera uma chave de sessão criptograficamente imprevisível:
-$$\text{thread\_id} = \text{"bench-" } + \text{canonical\_scenario} + \text{"-run"} + i + \text{"-"} + \text{uuid4().hex[:8]}$$
+
+`thread_id = "bench-" + canonical_scenario + "-run" + str(i) + "-" + uuid4().hex[:8]`
+
 Isso assegura que o estado anterior do grafo não influencie o histórico deliberativo nem os contadores do disjuntor.
 
 ### 3.3 Auditoria pelo Servidor (*Server Authority*)
